@@ -18,6 +18,8 @@ from homeassistant.components.media_player import (
     MediaPlayerState,
     MediaType,
 )
+from homeassistant.components.media_player.browse_media import async_process_play_media_url
+from homeassistant.components.media_source import async_resolve_media, URI_SCHEME_REGEX
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_ENTITY_ID, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse
@@ -332,6 +334,13 @@ class VAAlarmRepeater:
                 "Alarm already in progress on %s.  Ignoring this request", entity_id
             )
             return None
+
+        # media-source://... 
+        # playing from media source requires resolving to a URL
+        if URI_SCHEME_REGEX.match(media_url):
+            play = await async_resolve_media(self.hass, media_url, entity_id)
+            signed_url = async_process_play_media_url(self.hass, play.url)
+            media_url = signed_url
 
         if not media_url.startswith("http://") and not media_url.startswith("https://"):
             media_url = media_url.removeprefix("/")
