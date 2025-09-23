@@ -1,0 +1,142 @@
+# Basic Home Assistant configuration for View Assist development
+
+# Configure default_config with some exclusions for faster startup
+default_config:
+  
+# Configure homeassistant
+homeassistant:
+  name: View Assist Dev
+  latitude: 50.4501
+  longitude: 30.5234
+  elevation: 179
+  unit_system: metric
+  currency: UAH
+  country: UA
+  time_zone: Europe/Kiev
+  external_url: "http://localhost:8123"
+  internal_url: "http://localhost:8123"
+  allowlist_external_dirs:
+    - /config
+    - /workspace
+
+# Enable the frontend
+frontend:
+  themes: !include_dir_merge_named themes
+
+# HTTP configuration
+http:
+  use_x_forwarded_for: true
+  trusted_proxies:
+    - 127.0.0.1
+    - ::1
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+
+# Text to speech
+tts:
+  - platform: google_translate
+    service_name: google_say
+
+# Enable logging for development
+logger:
+  default: info
+  logs:
+    custom_components.view_assist: debug
+    homeassistant.components.websocket_api: info
+
+# Recorder configuration
+recorder:
+  db_url: sqlite:////config/home-assistant_v2.db
+  purge_keep_days: 7
+  exclude:
+    entities:
+      - sensor.uptime
+
+# History
+history:
+  include:
+    domains:
+      - sensor
+      - switch
+      - light
+
+# Enable HACS
+hacs:
+  token: !secret github_token
+
+# Example entities for testing
+sensor:
+  - platform: time_date
+    display_options:
+      - 'time'
+      - 'date'
+      - 'date_time'
+      - 'time_date'
+      - 'time_utc'
+      - 'beat'
+
+switch:
+  - platform: template
+    switches:
+      test_switch:
+        friendly_name: "Test Switch"
+        value_template: "{{ states('input_boolean.test_switch_state') }}"
+        turn_on:
+          service: input_boolean.turn_on
+          target:
+            entity_id: input_boolean.test_switch_state
+        turn_off:
+          service: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.test_switch_state
+
+input_boolean:
+  test_switch_state:
+    name: Test Switch State
+    initial: false
+
+# Input helpers for testing
+input_text:
+  test_text:
+    name: Test Text Input
+    initial: "Hello View Assist"
+    max: 255
+
+input_number:
+  test_number:
+    name: Test Number
+    initial: 50
+    min: 0
+    max: 100
+    step: 1
+
+input_select:
+  test_select:
+    name: Test Select
+    options:
+      - "Option 1"
+      - "Option 2"
+      - "Option 3"
+    initial: "Option 1"
+
+# Automation for testing
+automation:
+  - alias: "Test Automation"
+    trigger:
+      platform: state
+      entity_id: input_boolean.test_switch_state
+    action:
+      service: persistent_notification.create
+      data:
+        title: "Test Notification"
+        message: "Test switch was toggled!"
+
+# Script for testing
+script:
+  test_script:
+    alias: "Test Script"
+    sequence:
+      - service: persistent_notification.create
+        data:
+          title: "Script Executed"
+          message: "Test script was executed successfully!"

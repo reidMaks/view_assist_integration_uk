@@ -3,7 +3,7 @@
 import asyncio
 from collections.abc import Callable
 import contextlib
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, asdict
 import datetime as dt
 from enum import StrEnum
 import inspect
@@ -192,6 +192,9 @@ class Timer:
     status: TimerStatus = field(default_factory=TimerStatus.INACTIVE)
     extra_info: dict[str, Any] | None = None
 
+    def to_dict(self) -> dict[str, Any]:
+        """Return dict of timer."""
+        return asdict(self)
 
 REGEX_DAYS = (
     r"(?i)\b("

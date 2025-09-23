@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  homeassistant:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: view_assist_dev
+    privileged: true
+    restart: unless-stopped
+    environment:
+      - TZ=UTC
+      - PYTHONPATH=/config/custom_components
+    volumes:
+      - ./config:/config
+      - /etc/localtime:/etc/localtime:ro
+      - ../:/workspace:cached
+    ports:
+      - "8123:8123"
+    devices:
+      - /dev/ttyUSB0:/dev/ttyUSB0
+      - /dev/ttyUSB1:/dev/ttyUSB1
+      - /dev/ttyACM0:/dev/ttyACM0
+      - /dev/ttyACM1:/dev/ttyACM1
+    networks:
+      - homeassistant
+    command: >
+      bash -c "
+        if [ ! -f /config/.setup_complete ]; then
+          /tmp/setup.sh
+        fi
+        exec /init
+      "
+
+networks:
+  homeassistant:
+    driver: bridge

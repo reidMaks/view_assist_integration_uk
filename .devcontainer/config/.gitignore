@@ -1,0 +1,19 @@
+# Home Assistant development files to ignore
+*.db
+*.db-shm
+*.db-wal
+*.log
+.storage/
+.cloud/
+tts/
+deps/
+__pycache__/
+*.pyc
+.setup_complete
+
+# Keep secrets file template but ignore with actual secrets
+secrets.yaml
+
+# Temporary files
+*.tmp
+*.bak
